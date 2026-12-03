@@ -6,25 +6,13 @@ interface BrandLogoProps {
 
 const variantStyles = {
   header: {
-    image: 'h-11 w-11 sm:h-12 sm:w-12',
-    name: 'text-xl sm:text-[22px]',
-    travels: 'text-[11px] sm:text-xs tracking-[0.18em]',
-    primary: 'text-[#142B49]',
-    secondary: 'text-[#A9761D]',
+    image: 'h-[72px] w-[100px]',
   },
   drawer: {
-    image: 'h-10 w-10',
-    name: 'text-lg',
-    travels: 'text-[10px] tracking-[0.18em]',
-    primary: 'text-[#142B49]',
-    secondary: 'text-[#A9761D]',
+    image: 'h-[68px] w-[94px]',
   },
   footer: {
-    image: 'h-11 w-11',
-    name: 'text-lg',
-    travels: 'text-[10px] tracking-[0.18em]',
-    primary: 'text-white',
-    secondary: 'text-amber-300',
+    image: 'h-[68px] w-[94px]',
   },
 };
 
@@ -32,23 +20,14 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ variant = 'header' }) => {
   const styles = variantStyles[variant];
 
   return (
-    <span className="inline-flex items-center gap-2.5">
+    <span className="inline-flex items-center">
       <img
-        src="/brand-mark.svg"
-        alt=""
-        aria-hidden="true"
-        className={`${styles.image} shrink-0`}
-        width="48"
-        height="48"
+        src="/brand-logo.jpeg"
+        alt="BROTHER'S TRAVELS"
+        className={`${styles.image} shrink-0 rounded-md object-contain`}
+        width="100"
+        height="72"
       />
-      <span className="flex flex-col items-start leading-none">
-        <span className={`${styles.name} font-extrabold tracking-tight ${styles.primary}`}>
-          BROTHER'S
-        </span>
-        <span className={`mt-1 font-bold uppercase ${styles.travels} ${styles.secondary}`}>
-          TRAVELS
-        </span>
-      </span>
     </span>
   );
 };

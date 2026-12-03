@@ -8,35 +8,60 @@ export const DISPLAY_PHONE_NUMBERS = [
   '8220405252',
 ];
 
+const WHATSAPP_EMOJI = {
+  greeting: String.fromCodePoint(0x1f44b),
+  trip: String.fromCodePoint(0x1f9f3),
+  customer: String.fromCodePoint(0x1f464),
+  phone: String.fromCodePoint(0x1f4de),
+  pickup: String.fromCodePoint(0x1f4cd),
+  map: String.fromCodePoint(0x1f5fa, 0xfe0f),
+  date: String.fromCodePoint(0x1f4c5),
+  duration: String.fromCodePoint(0x23f1, 0xfe0f),
+  passengers: String.fromCodePoint(0x1f465),
+  vehicle: String.fromCodePoint(0x1f698),
+  luggage: String.fromCodePoint(0x1f392),
+  notes: String.fromCodePoint(0x1f4dd),
+};
+
 /**
  * Builds the structured WhatsApp enquiry message as requested.
  */
 export function buildWhatsAppMessage(enquiry: BookingEnquiry): string {
-  const returnDateLine = enquiry.returnDate && enquiry.returnDate.trim() !== ''
-    ? `Return Date: ${enquiry.returnDate.trim()}`
-    : 'Return Date: Same Day / Single Way';
-
   const notesLine = enquiry.additionalRequirements && enquiry.additionalRequirements.trim() !== ''
     ? `\nSpecial Notes: ${enquiry.additionalRequirements.trim()}`
     : '';
-  const durationLine = enquiry.duration && enquiry.duration.trim() !== ''
-    ? `Trip Duration: ${enquiry.duration.trim()}`
-    : '';
 
-  return `Hello BROTHER'S TRAVELS 👋
+  const calculateTripDuration = () => {
+    const startDate = enquiry.travelDate?.trim();
+    const endDate = enquiry.returnDate?.trim();
+    if (!startDate) return 'Flexible';
+    if (!endDate) return 'Same Day / Single Way';
 
-🧳 Trip Booking Enquiry
+    const start = new Date(`${startDate}T00:00:00Z`);
+    const end = new Date(`${endDate}T00:00:00Z`);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end < start) {
+      return 'Same Day / Single Way';
+    }
 
-👤 Customer: ${enquiry.customerName || 'Customer'}
-📞 Mobile: ${enquiry.mobileNumber || 'Not specified'}
-📍 Pickup: ${enquiry.pickupLocation || 'Coimbatore'}
-🗺️ Destination: ${enquiry.destination || 'Not specified'}
-📅 Travel Date: ${enquiry.travelDate || 'Flexible'}
-${returnDateLine.replace('Return Date:', '🔁 Return Date:')}
-${durationLine ? `\n⏱️ ${durationLine}` : ''}
-👥 Passengers: ${enquiry.passengers || '1'}
-🚘 Vehicle: ${enquiry.selectedVehicle || 'Any available'}
-🎒 Trip Type: ${enquiry.travelType || 'Tour/Outstation'}${notesLine.replace('Special Notes:', '📝 Special Notes:')}
+    const dayCount = Math.floor((end.getTime() - start.getTime()) / 86400000) + 1;
+    return `${dayCount} ${dayCount === 1 ? 'day' : 'days'}`;
+  };
+
+  const durationLine = calculateTripDuration();
+
+  return `Hello BROTHER'S TRAVELS ${WHATSAPP_EMOJI.greeting}
+
+${WHATSAPP_EMOJI.trip} Trip Booking Enquiry
+
+${WHATSAPP_EMOJI.customer} Customer: ${enquiry.customerName || 'Customer'}
+${WHATSAPP_EMOJI.phone} Mobile: ${enquiry.mobileNumber || 'Not specified'}
+${WHATSAPP_EMOJI.pickup} Pickup: ${enquiry.pickupLocation || 'Coimbatore'}
+${WHATSAPP_EMOJI.map} Destination: ${enquiry.destination || 'Not specified'}
+${WHATSAPP_EMOJI.date} Travel Date: ${enquiry.travelDate || 'Flexible'}
+${WHATSAPP_EMOJI.duration} Trip Duration: ${durationLine}
+${WHATSAPP_EMOJI.passengers} Passengers: ${enquiry.passengers || '1'}
+${WHATSAPP_EMOJI.vehicle} Vehicle: ${enquiry.selectedVehicle || 'Any available'}
+${WHATSAPP_EMOJI.luggage} Trip Type: ${enquiry.travelType || 'Tour/Outstation'}${notesLine.replace('Special Notes:', `${WHATSAPP_EMOJI.notes} Special Notes:`)}
 
 Please share the availability and quotation.
 
@@ -48,7 +73,8 @@ Thank you.`;
  */
 export function generateWhatsAppUrl(enquiry: BookingEnquiry): string {
   const message = buildWhatsAppMessage(enquiry);
-  return `https://wa.me/${PRIMARY_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+  const query = new URLSearchParams({ text: message });
+  return `https://wa.me/${PRIMARY_WHATSAPP_NUMBER}?${query.toString()}`;
 }
 
 /**
@@ -57,34 +83,35 @@ export function generateWhatsAppUrl(enquiry: BookingEnquiry): string {
 export function generateQuickWhatsAppUrl(subject: string, type: 'vehicle' | 'tour' | 'general' = 'vehicle'): string {
   let text = '';
   if (type === 'vehicle') {
-    text = `Hello BROTHER'S TRAVELS 👋
+    text = `Hello BROTHER'S TRAVELS ${WHATSAPP_EMOJI.greeting}
 
-🚘 Vehicle Enquiry
+${WHATSAPP_EMOJI.vehicle} Vehicle Enquiry
 Vehicle: ${subject}
-📍 Pickup: Coimbatore
+${WHATSAPP_EMOJI.pickup} Pickup: Coimbatore
 
 Please share your rates and package details.
 Thank you.`;
   } else if (type === 'tour') {
-    text = `Hello BROTHER'S TRAVELS 👋
+    text = `Hello BROTHER'S TRAVELS ${WHATSAPP_EMOJI.greeting}
 
-🧳 Trip Enquiry
-🗺️ Tour: ${subject}
-📍 Starting from: Coimbatore
+${WHATSAPP_EMOJI.trip} Trip Enquiry
+${WHATSAPP_EMOJI.map} Tour: ${subject}
+${WHATSAPP_EMOJI.pickup} Starting from: Coimbatore
 
 Please share itinerary details, vehicle options, and best quotation.
 Thank you.`;
   } else {
-    text = `Hello BROTHER'S TRAVELS 👋
+    text = `Hello BROTHER'S TRAVELS ${WHATSAPP_EMOJI.greeting}
 
-🧳 Travel Enquiry
-📍 Pickup: Coimbatore
+${WHATSAPP_EMOJI.trip} Travel Enquiry
+${WHATSAPP_EMOJI.pickup} Pickup: Coimbatore
 
 Please contact me with details.
 Thank you.`;
   }
 
-  return `https://wa.me/${PRIMARY_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+  const query = new URLSearchParams({ text });
+  return `https://wa.me/${PRIMARY_WHATSAPP_NUMBER}?${query.toString()}`;
 }
 
 /**

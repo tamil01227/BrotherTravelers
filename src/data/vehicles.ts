@@ -4,6 +4,7 @@ import fleetUrbaniaImage from '../assets/images/fleet_force_urbania_179428464620
 import fleetSmlCoachImage from '../assets/images/fleet_sml_coach_1794284664007-optimized.jpg';
 import fleetInnovaImage from '../assets/images/fleet_toyota_innova_1794284663766-optimized.jpg';
 import fleetErtigaImage from '../assets/images/fleet_maruti_ertiga_1794284663239-optimized.jpg';
+import fleetSwiftDzireTourImage from '../assets/images/fleet_swift_dzire_tour.jpg';
 
 export const VEHICLES_DATA: Vehicle[] = [
   {
@@ -103,7 +104,7 @@ export const VEHICLES_DATA: Vehicle[] = [
     name: 'Maruti Ertiga – 7 Seater',
     category: { en: 'MPV', ta: 'எம்பிவி' },
     seatsCount: 7,
-    passengerRange: { min: 1, max: 6 },
+    passengerRange: { min: 1, max: 7 },
     image: fleetErtigaImage,
     shortDescription: {
       en: 'A 7-passenger option for small-family trips, local sightseeing, outstation travel and airport transfers.',
@@ -119,6 +120,26 @@ export const VEHICLES_DATA: Vehicle[] = [
     },
     luggageCapacity: { en: '3–4 medium travel bags', ta: '3–4 நடுத்தர பயணப் பைகள்' },
     idealGroup: '3–6 passengers',
+    whatsappLabel: { en: 'Get Free Quote', ta: 'இலவச விலை கேளுங்கள்' },
+  },
+  {
+    id: 'swift-dzire-tour-4',
+    name: 'Swift Dzire Tour – 4 Seater',
+    category: { en: 'Sedan', ta: 'செடான்' },
+    seatsCount: 4,
+    passengerRange: { min: 1, max: 4 },
+    image: fleetSwiftDzireTourImage,
+    shortDescription: {
+      en: 'A 4-seater sedan for small-group city and outstation trips.',
+      ta: 'சிறிய குழுக்களின் நகர மற்றும் வெளியூர் பயணங்களுக்கு 4 இருக்கைகள் கொண்ட செடான்.',
+    },
+    suitableFor: {
+      en: ['Small Groups', 'City Travel', 'Outstation Trips'],
+      ta: ['சிறிய குழுக்கள்', 'நகரப் பயணம்', 'வெளியூர் பயணங்கள்'],
+    },
+    amenities: { en: [], ta: [] },
+    luggageCapacity: { en: 'Boot luggage space', ta: 'பூட் லக்கேஜ் இடவசதி' },
+    idealGroup: '1–4 passengers',
     whatsappLabel: { en: 'Get Free Quote', ta: 'இலவச விலை கேளுங்கள்' },
   },
 ];

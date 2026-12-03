@@ -12,7 +12,7 @@ export interface Vehicle {
     min: number;
     max: number;
   };
-  image: string;
+  image?: string;
   whatsappLabel: {
     en: string;
     ta: string;

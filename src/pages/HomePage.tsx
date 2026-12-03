@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { 
-  MessageCircle, 
   MapPin, 
   Users, 
   Car, 
@@ -42,27 +41,53 @@ export const HomePage: React.FC<HomePageProps> = ({
 }) => {
   const t = TRANSLATIONS[language];
 
+  const [searchName, setSearchName] = useState('');
+  const [searchPhone, setSearchPhone] = useState('');
   const [searchDestination, setSearchDestination] = useState('');
-  const [searchPickup, setSearchPickup] = useState('Coimbatore');
+  const [searchPickup, setSearchPickup] = useState('');
   const [searchDate, setSearchDate] = useState('');
   const [searchPassengers, setSearchPassengers] = useState('');
   const [searchVehicle, setSearchVehicle] = useState('');
   const [returnDate, setReturnDate] = useState('');
-  const [tripDuration, setTripDuration] = useState('');
   const [tripPurpose, setTripPurpose] = useState('');
   const [additionalRequirements, setAdditionalRequirements] = useState('');
   const [formMessage, setFormMessage] = useState('');
 
+  const getPassengerVehicleOptions = (rawPassengerCount: string) => {
+    if (!/^\d+$/.test(rawPassengerCount.trim())) {
+      return [...VEHICLES_DATA];
+    }
+
+    const passengerCount = Number(rawPassengerCount);
+    if (!Number.isSafeInteger(passengerCount) || passengerCount < 1) {
+      return [...VEHICLES_DATA];
+    }
+
+    const recommendation = getPassengerRecommendation(rawPassengerCount);
+    const recommendedIds = new Set(
+      recommendation.items.map(({ vehicle }) => vehicle.id)
+    );
+
+    return [...VEHICLES_DATA].sort((a, b) => {
+      const aRecommended = recommendedIds.has(a.id);
+      const bRecommended = recommendedIds.has(b.id);
+      if (aRecommended !== bRecommended) return aRecommended ? -1 : 1;
+
+      const aDistance = Math.abs(a.seatsCount - passengerCount);
+      const bDistance = Math.abs(b.seatsCount - passengerCount);
+      return aDistance - bDistance || a.seatsCount - b.seatsCount;
+    });
+  };
+
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const enquiry: BookingEnquiry = {
-      customerName: '',
-      mobileNumber: '',
+      customerName: searchName.trim(),
+      mobileNumber: searchPhone.trim(),
       pickupLocation: searchPickup.trim(),
       destination: searchDestination.trim(),
       travelDate: searchDate,
       returnDate,
-      duration: tripDuration,
       passengers: Number(searchPassengers),
       selectedVehicle: searchVehicle,
       travelType: tripPurpose || 'Not specified',
@@ -75,6 +100,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   };
 
   const passengerRecommendation = getPassengerRecommendation(searchPassengers);
+  const passengerVehicleOptions = getPassengerVehicleOptions(searchPassengers);
   const today = new Date();
   today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
   const minTravelDate = today.toISOString().slice(0, 10);
@@ -150,9 +176,39 @@ export const HomePage: React.FC<HomePageProps> = ({
               ? 'தொடர்வதற்கு தேவையான பயண விவரங்களை நிரப்புங்கள்.'
               : 'Please complete the required trip details to continue.')}
             onInput={() => setFormMessage('')}
-            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
           >
-            <div className="lg:col-span-2">
+            <div>
+              <label htmlFor="search-name" className="mb-1 block text-xs font-semibold text-slate-700">
+                {language === 'ta' ? 'பெயர்' : 'Name'} <span aria-hidden="true">*</span>
+              </label>
+              <input
+                id="search-name"
+                type="text"
+                value={searchName}
+                onChange={(e) => setSearchName(e.target.value)}
+                autoComplete="name"
+                required
+                className="h-12 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-600 sm:text-sm"
+              />
+            </div>
+            <div>
+              <label htmlFor="search-phone" className="mb-1 block text-xs font-semibold text-slate-700">
+                {language === 'ta' ? 'தொலைபேசி எண்' : 'Phone number'} <span aria-hidden="true">*</span>
+              </label>
+              <input
+                id="search-phone"
+                type="tel"
+                value={searchPhone}
+                onChange={(e) => setSearchPhone(e.target.value)}
+                autoComplete="tel"
+                inputMode="tel"
+                pattern="[0-9+() -]{10,20}"
+                required
+                className="h-12 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-600 sm:text-sm"
+              />
+            </div>
+            <div>
               <label htmlFor="search-pickup" className="mb-1 block text-xs font-semibold text-slate-700">
                 {language === 'ta' ? 'பிக்கப் இடம்' : 'Pickup location'} <span aria-hidden="true">*</span>
               </label>
@@ -161,12 +217,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                 type="text"
                 value={searchPickup}
                 onChange={(e) => setSearchPickup(e.target.value)}
-                autoComplete="address-level2"
                 required
-                className="min-h-12 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-600 sm:text-sm"
+                className="h-12 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-600 sm:text-sm"
               />
             </div>
-            <div className="lg:col-span-2">
+            <div>
               <label htmlFor="search-destination" className="mb-1 block text-xs font-semibold text-slate-700">
                 {language === 'ta' ? 'செல்லும் இடம்' : 'Destination'} <span aria-hidden="true">*</span>
               </label>
@@ -177,10 +232,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                 onChange={(e) => setSearchDestination(e.target.value)}
                 placeholder={language === 'ta' ? 'எ.கா. ஊட்டி' : 'e.g. Ooty or Munnar'}
                 required
-                className="min-h-12 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-600 sm:text-sm"
+                className="h-12 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-600 sm:text-sm"
               />
             </div>
-            <div className="lg:col-span-2">
+            <div>
               <label htmlFor="search-date" className="mb-1 block text-xs font-semibold text-slate-700">
                 {language === 'ta' ? 'பயண தேதி' : 'Travel date'} <span aria-hidden="true">*</span>
               </label>
@@ -191,10 +246,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                 min={minTravelDate}
                 onChange={(e) => setSearchDate(e.target.value)}
                 required
-                className="min-h-12 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-600 sm:text-sm"
+                className="h-12 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-600 sm:text-sm"
               />
             </div>
-            <div className="lg:col-span-2">
+            <div>
               <label htmlFor="search-passengers" className="mb-1 block text-xs font-semibold text-slate-700">
                 {language === 'ta' ? 'பயணிகள் எண்ணிக்கை' : 'Number of passengers'} <span aria-hidden="true">*</span>
               </label>
@@ -205,10 +260,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                 step="1"
                 inputMode="numeric"
                 value={searchPassengers}
-                onChange={(e) => setSearchPassengers(e.target.value)}
+                onChange={(e) => {
+                  setSearchPassengers(e.target.value);
+                }}
                 required
                 aria-describedby="passenger-suggestion"
-                className="min-h-12 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-600 sm:text-sm"
+                className="h-12 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-600 sm:text-sm"
               />
               <p id="passenger-suggestion" className="mt-2 min-h-5 text-xs text-slate-600" aria-live="polite">
                 {passengerRecommendation.status === 'single' && (
@@ -235,7 +292,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 )}
               </p>
             </div>
-            <div className="lg:col-span-2">
+            <div>
               <label htmlFor="search-vehicle" className="mb-1 block text-xs font-semibold text-slate-700">
                 {language === 'ta' ? 'விரும்பும் வாகனம்' : 'Vehicle preference'} <span aria-hidden="true">*</span>
               </label>
@@ -244,31 +301,27 @@ export const HomePage: React.FC<HomePageProps> = ({
                 value={searchVehicle}
                 onChange={(e) => setSearchVehicle(e.target.value)}
                 required
-                className="min-h-12 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-600 sm:text-sm"
+                className="h-12 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-600 sm:text-sm"
               >
                 <option value="" disabled>{language === 'ta' ? 'வாகனத்தைத் தேர்வு செய்யுங்கள்' : 'Choose a vehicle option'}</option>
                 <option value="Any available">{language === 'ta' ? 'வாகனத்தைப் பரிந்துரைக்கவும்' : 'Please recommend a vehicle'}</option>
-                {VEHICLES_DATA.map((vehicle) => (
+                {passengerVehicleOptions.map((vehicle) => (
                   <option key={vehicle.id} value={vehicle.name}>{vehicle.name}</option>
                 ))}
               </select>
             </div>
-            <details className="sm:col-span-2 lg:col-span-6">
+            <details className="sm:col-span-2 lg:col-span-3">
               <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-sky-950">
                 {language === 'ta' ? 'கூடுதல் பயண விவரங்களைச் சேர்க்கவும் (விருப்பம்)' : 'Add optional trip details'}
               </summary>
-              <div className="grid grid-cols-1 gap-4 border-t border-slate-200 pt-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-4 border-t border-slate-200 pt-4 sm:grid-cols-2 lg:grid-cols-3">
                 <div>
                   <label htmlFor="return-date" className="mb-1 block text-xs font-semibold text-slate-700">{language === 'ta' ? 'திரும்பும் தேதி' : 'Return date'}</label>
-                  <input id="return-date" type="date" min={searchDate || minTravelDate} value={returnDate} onChange={(e) => setReturnDate(e.target.value)} className="min-h-12 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-600 sm:text-sm" />
-                </div>
-                <div>
-                  <label htmlFor="trip-duration" className="mb-1 block text-xs font-semibold text-slate-700">{language === 'ta' ? 'பயண காலம்' : 'Trip duration'}</label>
-                  <input id="trip-duration" type="text" value={tripDuration} onChange={(e) => setTripDuration(e.target.value)} placeholder={language === 'ta' ? 'எ.கா. 3 நாட்கள்' : 'e.g. 3 days'} className="min-h-12 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-600 sm:text-sm" />
+                  <input id="return-date" type="date" min={searchDate || minTravelDate} value={returnDate} onChange={(e) => setReturnDate(e.target.value)} className="h-12 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-600 sm:text-sm" />
                 </div>
                 <div>
                   <label htmlFor="trip-purpose" className="mb-1 block text-xs font-semibold text-slate-700">{language === 'ta' ? 'பயண நோக்கம்' : 'Trip purpose'}</label>
-                  <select id="trip-purpose" value={tripPurpose} onChange={(e) => setTripPurpose(e.target.value)} className="min-h-12 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-600 sm:text-sm">
+                  <select id="trip-purpose" value={tripPurpose} onChange={(e) => setTripPurpose(e.target.value)} className="h-12 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-600 sm:text-sm">
                     <option value="">{language === 'ta' ? 'தேர்வு செய்யுங்கள்' : 'Select if useful'}</option>
                     <option value="Family">{language === 'ta' ? 'குடும்பம்' : 'Family'}</option>
                     <option value="Friends">{language === 'ta' ? 'நண்பர்கள்' : 'Friends'}</option>
@@ -278,18 +331,18 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </div>
                 <div>
                   <label htmlFor="trip-requirements" className="mb-1 block text-xs font-semibold text-slate-700">{language === 'ta' ? 'கூடுதல் தேவைகள்' : 'Additional requirements'}</label>
-                  <textarea id="trip-requirements" value={additionalRequirements} onChange={(e) => setAdditionalRequirements(e.target.value)} rows={2} className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-600 sm:text-sm" />
+                  <textarea id="trip-requirements" value={additionalRequirements} onChange={(e) => setAdditionalRequirements(e.target.value)} rows={1} className="h-12 w-full resize-none rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-600 sm:text-sm" />
                 </div>
               </div>
             </details>
             <button
               type="submit"
-              className="min-h-12 w-full rounded-xl bg-amber-500 px-4 py-3 text-sm font-bold text-[#203B4A] shadow-sm transition-colors hover:bg-amber-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#203B4A] sm:col-span-2 lg:col-span-6"
+              className="h-12 w-full rounded-xl bg-amber-500 px-4 py-3 text-sm font-bold text-[#203B4A] shadow-sm transition-colors hover:bg-amber-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#203B4A] sm:col-span-2 lg:col-span-3"
             >
               {language === 'ta' ? 'வாட்ஸ்அப்பில் இலவச விலை கேளுங்கள்' : 'Get Free Quote'}
             </button>
             {formMessage && (
-              <p className="text-sm text-slate-700 sm:col-span-2 lg:col-span-6" role="status" aria-live="polite">
+              <p className="text-sm text-slate-700 sm:col-span-2 lg:col-span-3" role="status" aria-live="polite">
                 {formMessage}
               </p>
             )}
@@ -321,7 +374,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           </button>
         </div>
 
-        {/* Vehicle Cards Grid (All 5 vehicles) */}
+        {/* Vehicle Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
           {VEHICLES_DATA.map((vehicle) => (
             <VehicleCard
@@ -332,77 +385,6 @@ export const HomePage: React.FC<HomePageProps> = ({
               recommendationMode={passengerRecommendation.status === 'combination' ? 'combination' : 'single'}
             />
           ))}
-        </div>
-      </section>
-
-      {/* 4. WHY CHOOSE US - VALUE PROPOSITIONS */}
-      <section className="bg-slate-50 py-16 sm:py-20 border-y border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="text-center max-w-3xl mx-auto mb-12">
-            <span className="text-xs font-bold uppercase tracking-wider text-sky-800">
-              {language === 'ta' ? 'கோயம்புத்தூரிலிருந்து பயணங்கள்' : 'Travel from Coimbatore'}
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mt-1">
-              {t.features.heading}
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600 mt-2">
-              {t.features.subheading}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {/* Value 1 */}
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs hover:border-slate-300 transition-all">
-              <div className="w-11 h-11 rounded-xl bg-sky-50 text-sky-800 flex items-center justify-center mb-4">
-                <MapPin className="w-6 h-6 text-sky-700" />
-              </div>
-              <h3 className="font-bold text-slate-900 text-base mb-2">
-                {t.features.item1Title}
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                {t.features.item1Desc}
-              </p>
-            </div>
-
-            {/* Value 2 */}
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs hover:border-slate-300 transition-all">
-              <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center mb-4">
-                <ShieldCheck className="w-6 h-6 text-emerald-700" />
-              </div>
-              <h3 className="font-bold text-slate-900 text-base mb-2">
-                {t.features.item2Title}
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                {t.features.item2Desc}
-              </p>
-            </div>
-
-            {/* Value 3 */}
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs hover:border-slate-300 transition-all">
-              <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center mb-4">
-                <MessageCircle className="w-6 h-6 text-amber-700" />
-              </div>
-              <h3 className="font-bold text-slate-900 text-base mb-2">
-                {t.features.item3Title}
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                {t.features.item3Desc}
-              </p>
-            </div>
-
-            {/* Value 4 */}
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs hover:border-slate-300 transition-all">
-              <div className="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-800 flex items-center justify-center mb-4">
-                <Route className="w-6 h-6 text-indigo-700" />
-              </div>
-              <h3 className="font-bold text-slate-900 text-base mb-2">
-                {t.features.item4Title}
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                {t.features.item4Desc}
-              </p>
-            </div>
-          </div>
         </div>
       </section>
 

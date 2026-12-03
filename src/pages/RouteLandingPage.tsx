@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, ImageOff, MapPin } from 'lucide-react';
+import { ArrowRight, Car, ImageOff, MapPin } from 'lucide-react';
 import { Language, TouristDestination, Vehicle } from '../types/travel';
 import { POPULAR_DESTINATIONS, VEHICLES_DATA } from '../data/travelData';
 import routeMetadata from '../data/routeMetadata.json';
@@ -137,7 +137,13 @@ export const RouteLandingPage: React.FC<RouteLandingPageProps> = ({
             <ul className="mt-5 space-y-3">
               {vehicles.map((vehicle) => (
                 <li key={vehicle.id} className="flex items-start gap-3 rounded-xl bg-slate-50 p-4">
-                  <img src={vehicle.image} alt="" className="h-16 w-24 rounded-lg object-cover" loading="lazy" />
+                  {vehicle.image ? (
+                    <img src={vehicle.image} alt="" className="h-16 w-24 rounded-lg object-cover" loading="lazy" />
+                  ) : (
+                    <div className="flex h-16 w-24 shrink-0 items-center justify-center rounded-lg bg-slate-200 text-slate-500" aria-hidden="true">
+                      <Car className="h-6 w-6" />
+                    </div>
+                  )}
                   <div className="min-w-0">
                     <h3 className="font-bold text-slate-900">{vehicle.name}</h3>
                     <p className="mt-1 text-xs text-slate-600">

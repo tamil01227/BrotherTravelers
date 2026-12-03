@@ -8,7 +8,6 @@ interface FooterProps {
   language: Language;
   onNavigate: (tab: string, slug?: string) => void;
   onOpenBooking: () => void;
-  onOpenSitemap: () => void;
   onManageAnalytics: () => void;
   analyticsConfigured: boolean;
 }
@@ -17,7 +16,6 @@ export const Footer: React.FC<FooterProps> = ({
   language,
   onNavigate,
   onOpenBooking,
-  onOpenSitemap,
   onManageAnalytics,
   analyticsConfigured,
 }) => {
@@ -111,9 +109,6 @@ export const Footer: React.FC<FooterProps> = ({
                 {isTamil ? 'பகுப்பாய்வு விருப்பங்கள்' : 'Analytics preferences'}
               </button>
             )}
-            <button type="button" onClick={onOpenSitemap} className="min-h-8 hover:text-white">
-              {isTamil ? 'தள வரைபடம்' : 'Sitemap'}
-            </button>
           </div>
         </div>
       </div>

@@ -2,6 +2,9 @@ import { TourPackage, TouristDestination, SEOLandingData } from '../types/travel
 import ootyDestinationImage from '../assets/images/destination_ooty_hills_1794284647653-optimized.jpg';
 import munnarDestinationImage from '../assets/images/destination_munnar_tea_960.jpg';
 import kodaikanalDestinationImage from '../assets/images/destination_kodaikanal_lake_960.jpg';
+import valparaiDestinationImage from '../assets/images/destination_valparai_topslip.jpg';
+import rameswaramDestinationImage from '../assets/images/destination_rameswaram_madurai.jpg';
+import mysoreCoorgDestinationImage from '../assets/images/destination_mysore_coorg.jpg';
 const wikimediaAttribution = (author: string, fileName: string) => ({
   author,
   sourceUrl: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(fileName).replaceAll('%20', '_')}`,
@@ -241,6 +244,7 @@ export const POPULAR_DESTINATIONS: TouristDestination[] = [
       ta: "வால்பாறை & டாப்ஸ்லிப் வன சுற்றுலா",
     },
     state: "Tamil Nadu",
+    image: valparaiDestinationImage,
     description: {
       en: "Known for 40 thrilling hairpin bends, endless tea plantations, wild elephants, and lion-tailed macaques near the Anamalai Tiger Reserve.",
       ta: "40 கொண்டை ஊசி வளைவுகள், ஆனைமலை புலிகள் காப்பகம் மற்றும் வன விலங்குகளுடன் கூடிய சிலிர்ப்பான மலைப்பயணம்.",
@@ -255,6 +259,7 @@ export const POPULAR_DESTINATIONS: TouristDestination[] = [
       ta: "ராமேஸ்வரம் & மதுரை ஆன்மீக பயணம்",
     },
     state: "Tamil Nadu",
+    image: rameswaramDestinationImage,
     description: {
       en: "The divine coastal town connected by the iconic Pamban Bridge, home to 22 sacred teerthams and the historic ghost town of Dhanushkodi.",
       ta: "பாம்பன் பாலம், 22 புனித தீர்த்தங்கள் மற்றும் தனுஷ்கோடி கொண்ட புகழ்பெற்ற புண்ணிய பூமி.",
@@ -269,6 +274,7 @@ export const POPULAR_DESTINATIONS: TouristDestination[] = [
       ta: "மைசூர் & கூர்க் (கர்நாடகா)",
     },
     state: "Karnataka",
+    image: mysoreCoorgDestinationImage,
     description: {
       en: "The historic city of grand palaces and Chamundi hills, paired with the coffee-scented evergreen slopes and waterfalls of Coorg.",
       ta: "அழகிய மைசூர் அரண்மனை மற்றும் காபி தோட்டங்கள் நிறைந்த கூர்க் மலைவாசஸ்தலம்.",

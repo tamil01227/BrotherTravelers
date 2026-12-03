@@ -5,7 +5,6 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { BookingModal } from './components/BookingModal';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
-import { SitemapModal } from './components/SitemapModal';
 import { AnalyticsConsentNotice } from './components/AnalyticsConsentNotice';
 import { AboutUsPage } from './pages/AboutUsPage';
 import { VehiclesPage } from './pages/VehiclesPage';
@@ -54,7 +53,6 @@ export default function App() {
     travelDate?: string;
     passengers?: string | number;
   }>({});
-  const [sitemapModalOpen, setSitemapModalOpen] = useState(false);
   const [analyticsConsent, setAnalyticsConsent] = useState<AnalyticsConsent>(() => getAnalyticsConsent());
   const [consentNoticeOpen, setConsentNoticeOpen] = useState(
     () => isAnalyticsConfigured() && getAnalyticsConsent() === null
@@ -279,7 +277,6 @@ export default function App() {
         language={language}
         onNavigate={handleNavigate}
         onOpenBooking={() => handleOpenBooking()}
-        onOpenSitemap={() => setSitemapModalOpen(true)}
         onManageAnalytics={openAnalyticsPreferences}
         analyticsConfigured={isAnalyticsConfigured()}
       />
@@ -293,10 +290,6 @@ export default function App() {
         initialPickupLocation={bookingPrefill.pickupLocation}
         initialTravelDate={bookingPrefill.travelDate}
         initialPassengers={bookingPrefill.passengers}
-      />
-      <SitemapModal
-        isOpen={sitemapModalOpen}
-        onClose={() => setSitemapModalOpen(false)}
       />
       <FloatingWhatsApp language={language} />
       {consentNoticeOpen && isAnalyticsConfigured() && (

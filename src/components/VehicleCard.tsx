@@ -30,7 +30,7 @@ export const VehicleCard: React.FC<VehicleCardProps> = ({
       isRecommended ? 'border-sky-700 ring-2 ring-sky-700/20' : 'border-slate-200'
     }`}>
       <div className="relative aspect-[16/9] w-full bg-slate-100 overflow-hidden">
-        {!imageError ? (
+        {vehicle.image && !imageError ? (
           <img
             src={vehicle.image}
             alt={`${displayName} available for trips from Coimbatore`}

@@ -121,7 +121,7 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({ language }) => {
                 : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
             }`}
           >
-            {language === 'ta' ? 'அனைத்து வாகனங்கள் · 5' : 'All vehicles · 5'}
+            {language === 'ta' ? 'அனைத்து வாகனங்கள் · 6' : 'All vehicles · 6'}
           </button>
           <button
             onClick={() => setCapacityFilter('small')}
